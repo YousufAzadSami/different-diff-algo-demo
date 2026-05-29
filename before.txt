@@ -1,0 +1,36 @@
+# Task Scheduler
+# ─────────────────────────────────────────────────────
+
+TASKS = [backup, cleanup, report, sync]
+
+
+function run_task(name):
+    log "Starting: " + name
+    result = execute(name)
+    log "Finished: " + name
+    return result
+
+
+function run_all():
+    for each name in TASKS:
+        run_task(name)
+
+
+function to_csv(data):
+    return join(data, ",")
+
+
+function to_json(data):
+    return serialize_json(data)
+
+
+function notify_success(task, user):
+    subject = "Done: " + task.name
+    body    = "Hi " + user.name + ", task finished at " + task.end_time
+    send_email(user.email, subject, body)
+
+
+function notify_failure(task, user):
+    subject = "Done: " + task.name
+    body    = "Hi " + user.name + ", task finished at " + task.end_time
+    send_email(user.email, subject, body)

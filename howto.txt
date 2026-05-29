@@ -1,0 +1,93 @@
+DIFF ALGORITHM DEMO
+═══════════════════════════════════════════════════════════════
+
+Files:  before.txt  (original)
+        after.txt   (modified)
+
+Four changes were made — each designed to expose a different
+algorithm behaviour. See "What to look for" at the bottom.
+
+
+── Algorithms being demonstrated ───────────────────────────────
+
+1. Myers          — default git algorithm. Pure line-by-line LCS
+                    (Longest Common Subsequence). Finds the minimum
+                    number of added/removed lines but can pick a
+                    visually confusing edit when ambiguous.
+
+2. Patience       — matches unique lines first, then recurses.
+                    Produces more readable hunks for code with
+                    repeated patterns (e.g. closing braces, returns).
+
+3. Histogram      — an improved patience variant; faster and usually
+                    produces the same or better results than patience.
+
+4. Move-aware     — detects when a block of lines was moved or
+                    re-indented and shows it as "moved" rather than
+                    deleted + re-added. Not a git algorithm — built
+                    into GitHub's web UI, Fork, GitKraken, etc.
+
+5. Semantic/AST   — understands the language's syntax tree; a pure
+                    re-indent or rename does not appear as a change
+                    at all. Requires difftastic (difft).
+
+
+── CLI ─────────────────────────────────────────────────────────
+
+Myers (git default) — used by: git, VSCode terminal, GitHub CLI:
+  git diff --no-index before.txt after.txt
+
+Patience — used by: Mercurial (default), configurable in git:
+  git diff --no-index --diff-algorithm=patience before.txt after.txt
+
+Histogram — improved patience, available in git:
+  git diff --no-index --diff-algorithm=histogram before.txt after.txt
+
+
+── GUI tools ───────────────────────────────────────────────────
+
+VSCode built-in diff viewer  [algorithm: Myers]
+  code --diff before.txt after.txt
+
+VSCode GitHub Pull Requests extension  [algorithm: Myers]
+  Open a PR in the extension → file diff view
+
+Fork  [algorithm: Move-aware]
+  File → Diff Files… → select before.txt and after.txt
+
+TortoiseGit  [algorithm: Myers via git engine;
+              visual panel uses an external tool if configured]
+  Select both files in Explorer → right-click → TortoiseGit → Diff
+
+KDiff3  [algorithm: Myers]
+  kdiff3 before.txt after.txt
+
+GitHub web UI  [algorithm: Move-aware]
+  Open any pull request in a browser
+
+Semantic diff  [algorithm: Semantic/AST — requires difftastic]
+  difft before.txt after.txt
+
+
+── What to look for ────────────────────────────────────────────
+
+Change 1 — "audit" added to TASKS list
+  All algorithms show this cleanly. Good baseline.
+
+Change 2 — run_task body wrapped in if/else guard
+  Myers:      all 4 body lines shown as removed + re-added (indented)
+  Move-aware: (Fork, GitHub) only the if/else lines appear as new;
+              the body lines are shown as moved/unchanged
+
+Change 3 — to_xml inserted between to_csv and to_json
+  Myers:      may show confusing context because to_csv and to_json
+              share identical structure (return on one line)
+  Patience/Histogram: cleanly shows to_xml as a pure insertion
+
+Change 4 — notify_failure copy-paste bug fixed
+  Before: notify_failure was an exact duplicate of notify_success
+  After:  subject/body lines corrected, alert_oncall() added
+  Myers:  may cross-match the identical lines from notify_success
+          into the notify_failure context
+  Patience: anchors at "function notify_failure" and scopes the
+            change correctly within that function only
